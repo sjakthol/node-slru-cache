@@ -1,4 +1,4 @@
-const LRU = require('lru-cache')
+const LRU = require("lru-cache");
 
 /**
  * Segmented Least Recently Used (SLRU) cache is a cache with two segments:
@@ -60,31 +60,31 @@ class SLRU {
    * @param {number|object} [options.probationaryOptions] - Options for probationary segment of the
    *  cache. Maximum number of items (number) or options object for lru-cache.
    */
-  constructor (options) {
+  constructor(options) {
     if (!options) {
-      options = {}
+      options = {};
     }
 
     // Probationary segment for the cache
-    this.probationaryLru = new LRU(options.probationaryOptions)
+    this.probationaryLru = new LRU(options.probationaryOptions);
 
     // Protected segment of the cache. Reformat options to support
     // a dispose function that moves evicted items from protected
     // to probationary segment
-    if (typeof options.protectedOptions !== 'object') {
-      options.protectedOptions = { max: options.protectedOptions }
+    if (typeof options.protectedOptions !== "object") {
+      options.protectedOptions = { max: options.protectedOptions };
     }
 
     // Custom dispose() hook to move items evicted from protected segment
     // back to probationary segment. noDisposeOnSet = true is needed to
     // avoid duplicates when an item in protected segment is updated
-    options.protectedOptions.noDisposeOnSet = true
+    options.protectedOptions.noDisposeOnSet = true;
     options.protectedOptions.dispose = (k, v) => {
-      this.probationaryLru.set(k, v)
-    }
+      this.probationaryLru.set(k, v);
+    };
 
     // Protected segment for the cache
-    this.protectedLru = new LRU(options.protectedOptions)
+    this.protectedLru = new LRU(options.protectedOptions);
   }
 
   /**
@@ -95,25 +95,25 @@ class SLRU {
    *
    * @returns {any} value of matching item or `undefined` if key is not in cache
    */
-  get (key) {
-    const protectedItem = this.protectedLru.get(key)
-    const probationaryItem = this.probationaryLru.peek(key)
+  get(key) {
+    const protectedItem = this.protectedLru.get(key);
+    const probationaryItem = this.probationaryLru.peek(key);
 
     if (protectedItem === undefined && probationaryItem === undefined) {
       // Item does not exist in either segment --> return undefined
-      return undefined
+      return undefined;
     }
 
     if (protectedItem !== undefined) {
       // Item exists in protected segment --> return to caller
-      return protectedItem
+      return protectedItem;
     }
 
     // Item is in probationary segment --> promote to protected
-    this.probationaryLru.del(key)
-    this.protectedLru.set(key, probationaryItem)
+    this.probationaryLru.del(key);
+    this.protectedLru.set(key, probationaryItem);
 
-    return probationaryItem
+    return probationaryItem;
   }
 
   /**
@@ -123,15 +123,15 @@ class SLRU {
    * @param {any} key key to check
    * @returns {any} value of matching item or `undefined` if key is not in cache
    */
-  peek (key) {
-    const protectedItem = this.protectedLru.peek(key)
-    const probationaryItem = this.probationaryLru.peek(key)
+  peek(key) {
+    const protectedItem = this.protectedLru.peek(key);
+    const probationaryItem = this.probationaryLru.peek(key);
 
     if (protectedItem === undefined) {
-      return probationaryItem
+      return probationaryItem;
     }
 
-    return protectedItem
+    return protectedItem;
   }
 
   /**
@@ -147,17 +147,17 @@ class SLRU {
    * @param {any} key key to set
    * @param {any} value value to set
    */
-  set (key, value) {
+  set(key, value) {
     if (this.protectedLru.has(key)) {
       // Item in protected segment already --> update it.
-      this.protectedLru.set(key, value)
+      this.protectedLru.set(key, value);
     } else if (this.probationaryLru.has(key)) {
       // Item in probationary segment already --> promote + update it.
-      this.probationaryLru.del(key)
-      this.protectedLru.set(key, value)
+      this.probationaryLru.del(key);
+      this.protectedLru.set(key, value);
     } else {
       // Item in cache --> insert it to probationary segment
-      this.probationaryLru.set(key, value)
+      this.probationaryLru.set(key, value);
     }
   }
 
@@ -168,13 +168,13 @@ class SLRU {
    *
    * @param {any} key key to delete
    */
-  del (key) {
-    this.probationaryLru.del(key)
-    this.protectedLru.del(key)
+  del(key) {
+    this.probationaryLru.del(key);
+    this.protectedLru.del(key);
 
     // Need to delete item from probationary segment again since eviction
     // from protected segment would copy it back to probationary segment
-    this.probationaryLru.del(key)
+    this.probationaryLru.del(key);
   }
 
   /**
@@ -184,16 +184,16 @@ class SLRU {
    * @param {any} key key to check
    * @returns {boolean} true or false
    */
-  has (key) {
-    return this.protectedLru.has(key) || this.probationaryLru.has(key)
+  has(key) {
+    return this.protectedLru.has(key) || this.probationaryLru.has(key);
   }
 
   /**
    * Wipe away all items from cache (both segments).
    */
-  reset () {
-    this.protectedLru.reset()
-    this.probationaryLru.reset()
+  reset() {
+    this.protectedLru.reset();
+    this.probationaryLru.reset();
   }
 
   /**
@@ -206,9 +206,9 @@ class SLRU {
    *  function called with (key, value, cache) as arguments for each item in cache
    * @param {any} thisp - this value to callback function
    */
-  forEach (callbackFn, thisp) {
-    this.protectedLru.forEach(callbackFn, thisp)
-    this.probationaryLru.forEach(callbackFn, thisp)
+  forEach(callbackFn, thisp) {
+    this.protectedLru.forEach(callbackFn, thisp);
+    this.probationaryLru.forEach(callbackFn, thisp);
   }
 
   /**
@@ -221,9 +221,9 @@ class SLRU {
    *  function called with (key, value, cache) as arguments for each item in cache
    * @param {any} thisp - this value to callback function
    */
-  rforEach (callbackFn, thisp) {
-    this.protectedLru.rforEach(callbackFn, thisp)
-    this.probationaryLru.rforEach(callbackFn, thisp)
+  rforEach(callbackFn, thisp) {
+    this.protectedLru.rforEach(callbackFn, thisp);
+    this.probationaryLru.rforEach(callbackFn, thisp);
   }
 
   /**
@@ -232,8 +232,8 @@ class SLRU {
    *
    * @returns {any[]}
    */
-  keys () {
-    return [...this.protectedLru.keys(), ...this.probationaryLru.keys()]
+  keys() {
+    return [...this.protectedLru.keys(), ...this.probationaryLru.keys()];
   }
 
   /**
@@ -242,24 +242,24 @@ class SLRU {
    *
    * @returns {any[]}
    */
-  values () {
-    return [...this.protectedLru.values(), ...this.probationaryLru.values()]
+  values() {
+    return [...this.protectedLru.values(), ...this.probationaryLru.values()];
   }
 
   /**
    * Return total length of objects in cache (both segments) taking into account
    * length options function.
    */
-  get length () {
-    return this.protectedLru.length + this.probationaryLru.length
+  get length() {
+    return this.protectedLru.length + this.probationaryLru.length;
   }
 
   /**
    * Return total quantity of objects currently in cache (both segments).
    */
-  get itemCount () {
-    return this.protectedLru.itemCount + this.probationaryLru.itemCount
+  get itemCount() {
+    return this.protectedLru.itemCount + this.probationaryLru.itemCount;
   }
 }
 
-module.exports = SLRU
+module.exports = SLRU;
