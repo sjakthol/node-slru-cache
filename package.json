@@ -2,30 +2,29 @@
   "name": "slru-cache",
   "version": "1.0.1",
   "description": "Segmented Least Recently Used cache",
-  "main": "index.js",
-  "scripts": {
-    "pretest": "npm run lint",
-    "test": "c8 --check-coverage --all mocha",
-    "lint": "standard --fix"
-  },
   "keywords": [
     "cache",
     "slru"
   ],
-  "author": "Sami Jaktholm <sjakthol@outlook.com>",
   "license": "MIT",
+  "author": "Sami Jaktholm <sjakthol@outlook.com>",
   "repository": "sjakthol/node-slru-cache",
+  "files": [
+    "index.js"
+  ],
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "oxlint && oxfmt --check",
+    "format": "oxfmt && oxlint --fix"
+  },
   "dependencies": {
     "lru-cache": "^6.0.0"
   },
   "devDependencies": {
-    "c8": "^10.1.3",
-    "chai": "^4.2.0",
-    "dirty-chai": "^2.0.1",
-    "mocha": "^11.1.0",
-    "standard": "^17.1.2"
-  },
-  "files": [
-    "index.js"
-  ]
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "vitest": "^5.1.2"
+  }
 }
